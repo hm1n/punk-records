@@ -1,0 +1,10 @@
+{
+  "interfaceFontFamily": "Pretendard",
+  "cssTheme": "GitHub Theme",
+  "textFontFamily": "Pretendard",
+  "monospaceFontFamily": "Source Code Pro",
+  "enabledCssSnippets": [
+    "toss"
+  ],
+  "accentColor": "#7ee787"
+}

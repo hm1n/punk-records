@@ -1,0 +1,21 @@
+{
+  "author": "",
+  "showComments": true,
+  "showResolved": false,
+  "allowEmptyComments": false,
+  "profilePhoto": "",
+  "showMyProfile": true,
+  "showAuthor": true,
+  "cardView": "default",
+  "cardIndicator": "line",
+  "cardIndicatorWidth": 3,
+  "cardTintStrength": 9,
+  "printComments": true,
+  "colorScheme": "notion",
+  "highlightColor": "theme",
+  "highlightIntensity": 0,
+  "highlightColorsLight": {},
+  "highlightColorsDark": {},
+  "annotationStyle": "highlight",
+  "editMode": "edit"
+}

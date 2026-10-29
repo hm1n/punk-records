@@ -1,0 +1,8 @@
+# Obsidian 작업 상태 (열린 탭, 창 배치)
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+
+# 캐시
+.token-optimizer/
+.obsidian/.token-optimizer/
+.trash/

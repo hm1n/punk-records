@@ -1,0 +1,2091 @@
+/* Document Comments — all styling lives here (no hardcoded styles in code,
+   per Obsidian guidelines). Colors use Obsidian CSS variables so themes apply. */
+
+/* On body so the variables reach both the editor and the reading view. */
+body {
+	/* Borders and markers for focus/selection: a neutral gray from the theme's
+	   own text color, not the theme accent color. */
+	--dc-accent: color-mix(in srgb, var(--text-normal) 40%, transparent);
+	--dc-margin-width: 320px;
+	/* Space actually reserved for the column in the text-width calc below. Equal
+	   to --dc-margin-width normally; zeroed under .dc-narrow so the text reclaims
+	   it — the column still renders at --dc-margin-width, just unreserved, so a
+	   hovered card floats over the text instead of the text making room for it. */
+	--dc-margin-reserve: var(--dc-margin-width);
+	--dc-card-pad: 16px;
+	--dc-card-gap: 8px;
+	/* Default selection: whatever the current theme uses for ==highlights==, so
+	   commented text matches the rest of the vault instead of diverging with a
+	   hardcoded color. Overridden inline on <body> when the user picks a
+	   specific color in settings (applyHighlightColor() in highlight-colors.ts)
+	   — kept as a var() reference rather than a resolved hex so it stays
+	   theme-aware automatically. */
+	--dc-highlight-bg: var(--dc-hl-theme);
+	--dc-highlight-bg-active: var(--dc-hl-theme-active);
+	--dc-highlight-border: var(--dc-hl-theme-border);
+	/* How much of each color's own tone mixes into its pale fill (see the
+	   *-pale variables below) — 0% (the default) is Notion's exact fill, higher
+	   values read as a bolder/more saturated highlight. Overridden inline on
+	   <body> by the "Highlight intensity" slider in settings
+	   (applyHighlightIntensity() in highlight-colors.ts). */
+	--dc-highlight-intensity: 0%;
+}
+.cm-editor.dc-narrow,
+.markdown-reading-view.dc-narrow {
+	--dc-margin-reserve: 0px;
+}
+/* iPad (Obsidian sets body.is-tablet): a narrower comment column and more
+   compact cards, so the margin fits beside the text on a tablet screen. */
+body.is-tablet {
+	--dc-margin-width: 270px;
+	--dc-card-pad: 10px;
+}
+body.is-tablet .doc-comment-card {
+	padding: 6px 10px 7px;
+	font-size: var(--font-ui-smaller);
+	line-height: 1.4;
+	border-radius: 6px;
+}
+/* Center the card between the text and the screen edge: the note's own side
+   padding already puts ~20px between the text and the column, so the card
+   hugs the column's text side and leaves the matching space on the edge side. */
+body.is-tablet .doc-comment-card,
+body.is-tablet .dc-fold-badge {
+	left: 2px;
+	right: 22px;
+}
+body.is-tablet .doc-comment-card .dc-thread {
+	gap: 10px;
+}
+body.is-tablet .doc-comment-card .dc-entry__head {
+	gap: 6px;
+	margin-bottom: 3px;
+}
+body.is-tablet .doc-comment-card .dc-act {
+	width: 22px;
+	height: 22px;
+}
+
+/* ── Highlight color palettes (9 colors; Notion by default, or Apple) ─────
+   Pick one in settings; --dc-highlight-* above just points at whichever id is
+   chosen, so switching the setting swaps these without touching the handful
+   of rules that actually paint the highlight. */
+:root {
+	/* Notion's light palette: *-pale is the "background" variant (the highlight
+	   fill at 0% intensity), *-border the "bold" text variant (underline, hover
+	   tint, colored comment text, and what intensity mixes in). Mirrored in
+	   PALETTE in ui/highlight-colors.ts — keep the two in sync. */
+	--dc-hl-gray-pale: #F1F1EF;
+	--dc-hl-gray-border: #787774;
+	--dc-hl-brown-pale: #F3EEEE;
+	--dc-hl-brown-border: #976D57;
+	--dc-hl-orange-pale: #F8ECDF;
+	--dc-hl-orange-border: #CC782F;
+	--dc-hl-yellow-pale: #FAF3DE;
+	--dc-hl-yellow-border: #C29343;
+	--dc-hl-green-pale: #EEF3EC;
+	--dc-hl-green-border: #548164;
+	--dc-hl-blue-pale: #E9F3F7;
+	--dc-hl-blue-border: #487CA5;
+	--dc-hl-purple-pale: #F6F3F9;
+	--dc-hl-purple-border: #8A67AB;
+	--dc-hl-pink-pale: #FDE8F1;
+	--dc-hl-pink-border: #B35388;
+	--dc-hl-red-pale: #FAECEC;
+	--dc-hl-red-border: #C4554D;
+}
+body.theme-dark {
+	/* Notion's dark palette, same roles. */
+	--dc-hl-gray-pale: #2F2F2F;
+	--dc-hl-gray-border: #9B9B9B;
+	--dc-hl-brown-pale: #46332A;
+	--dc-hl-brown-border: #B28773;
+	--dc-hl-orange-pale: #573C27;
+	--dc-hl-orange-border: #BD8052;
+	--dc-hl-yellow-pale: #53442C;
+	--dc-hl-yellow-border: #C29A56;
+	--dc-hl-green-pale: #2A3C31;
+	--dc-hl-green-border: #659C75;
+	--dc-hl-blue-pale: #1E394C;
+	--dc-hl-blue-border: #6786C4;
+	--dc-hl-purple-pale: #3A2E47;
+	--dc-hl-purple-border: #956ACD;
+	--dc-hl-pink-pale: #492E3B;
+	--dc-hl-pink-border: #C25F94;
+	--dc-hl-red-pale: #4D302B;
+	--dc-hl-red-border: #CF5D57;
+}
+/* "Apple" color scheme (Settings → Color scheme; applyColorScheme() in
+   highlight-colors.ts sets the body class). Same roles as Notion's: *-pale is
+   the "BG only" fill — translucent, so the page shows through — and *-border
+   the "Text only" color. `body.dc-scheme-apple` follows body.theme-dark in
+   source order, so it beats the Notion dark palette at equal specificity; its
+   own dark block adds .theme-dark and wins on specificity. */
+body.dc-scheme-apple {
+	--dc-hl-gray-pale: #8A8A9326;
+	--dc-hl-gray-border: #8A8A93;
+	--dc-hl-brown-pale: #A8845726;
+	--dc-hl-brown-border: #A88457;
+	--dc-hl-orange-pale: #F0934326;
+	--dc-hl-orange-border: #F09343;
+	--dc-hl-yellow-pale: #F5BA0A33;
+	--dc-hl-yellow-border: #F5BA0A;
+	--dc-hl-green-pale: #5AC5B326;
+	--dc-hl-green-border: #5AC5B3;
+	--dc-hl-blue-pale: #3B86F726;
+	--dc-hl-blue-border: #3B86F7;
+	--dc-hl-purple-pale: #BB3ED926;
+	--dc-hl-purple-border: #BB3ED9;
+	--dc-hl-pink-pale: #EB445A26;
+	--dc-hl-pink-border: #EB445A;
+	--dc-hl-red-pale: #EC131326;
+	--dc-hl-red-border: #EC1313;
+}
+body.dc-scheme-apple.theme-dark {
+	--dc-hl-gray-pale: #9898A026;
+	--dc-hl-gray-border: #9898A0;
+	--dc-hl-brown-pale: #B89A7526;
+	--dc-hl-brown-border: #B89A75;
+	--dc-hl-orange-pale: #F0974826;
+	--dc-hl-orange-border: #F09748;
+	--dc-hl-yellow-pale: #F7CB3B26;
+	--dc-hl-yellow-border: #F7CB3B;
+	--dc-hl-green-pale: #63D7C326;
+	--dc-hl-green-border: #63D7C3;
+	--dc-hl-blue-pale: #3F8FF726;
+	--dc-hl-blue-border: #3F8FF7;
+	--dc-hl-purple-pale: #CA43EA26;
+	--dc-hl-purple-border: #CA43EA;
+	--dc-hl-pink-pale: #EB4B6326;
+	--dc-hl-pink-border: #EB4B63;
+	--dc-hl-red-pale: #F2363626;
+	--dc-hl-red-border: #F23636;
+}
+/* What each .dc-color-<id> / swatch actually paints: the pale fill mixed with
+   this color's own tone by --dc-highlight-intensity (settings slider, default
+   0% = Notion's exact fill; higher = bolder). MUST live on `body` (where the
+   intensity variable is declared), not :root — a var() resolves on the SAME
+   element, and :root can't see a variable set only on its descendant body.
+   Re-resolves live on every paint, so dragging the slider updates applied
+   highlights with no JS re-run. A custom per-color hex from settings
+   overrides --dc-hl-<id> directly on <body> instead (see
+   applyCustomHighlightColors() in highlight-colors.ts), skipping the mix. */
+body {
+	/* Theme default — Obsidian's own ==highlight== color (--text-highlight-bg),
+	   so it matches whatever the active theme uses elsewhere in the vault, in
+	   light and dark. Declared on body because Obsidian's theme variables live
+	   there. Border/active are mixed in from --text-normal since Obsidian
+	   doesn't expose those for its own highlight. */
+	--dc-hl-theme: var(--text-highlight-bg);
+	--dc-hl-theme-border: color-mix(in srgb, var(--text-highlight-bg), var(--text-normal) 45%);
+	--dc-hl-theme-active: color-mix(in srgb, var(--text-highlight-bg), var(--text-normal) 15%);
+	--dc-hl-gray: color-mix(in srgb, var(--dc-hl-gray-pale), var(--dc-hl-gray-border) var(--dc-highlight-intensity));
+	--dc-hl-brown: color-mix(in srgb, var(--dc-hl-brown-pale), var(--dc-hl-brown-border) var(--dc-highlight-intensity));
+	--dc-hl-orange: color-mix(in srgb, var(--dc-hl-orange-pale), var(--dc-hl-orange-border) var(--dc-highlight-intensity));
+	--dc-hl-yellow: color-mix(in srgb, var(--dc-hl-yellow-pale), var(--dc-hl-yellow-border) var(--dc-highlight-intensity));
+	--dc-hl-green: color-mix(in srgb, var(--dc-hl-green-pale), var(--dc-hl-green-border) var(--dc-highlight-intensity));
+	--dc-hl-blue: color-mix(in srgb, var(--dc-hl-blue-pale), var(--dc-hl-blue-border) var(--dc-highlight-intensity));
+	--dc-hl-purple: color-mix(in srgb, var(--dc-hl-purple-pale), var(--dc-hl-purple-border) var(--dc-highlight-intensity));
+	--dc-hl-pink: color-mix(in srgb, var(--dc-hl-pink-pale), var(--dc-hl-pink-border) var(--dc-highlight-intensity));
+	--dc-hl-red: color-mix(in srgb, var(--dc-hl-red-pale), var(--dc-hl-red-border) var(--dc-highlight-intensity));
+	/* A stronger tone for the hover / flash states, mixed from the same two
+	   anchors so it can't drift out of sync with them. */
+	--dc-hl-gray-active: color-mix(in srgb, var(--dc-hl-gray), var(--dc-hl-gray-border) 24%);
+	--dc-hl-brown-active: color-mix(in srgb, var(--dc-hl-brown), var(--dc-hl-brown-border) 24%);
+	--dc-hl-orange-active: color-mix(in srgb, var(--dc-hl-orange), var(--dc-hl-orange-border) 24%);
+	--dc-hl-yellow-active: color-mix(in srgb, var(--dc-hl-yellow), var(--dc-hl-yellow-border) 24%);
+	--dc-hl-green-active: color-mix(in srgb, var(--dc-hl-green), var(--dc-hl-green-border) 24%);
+	--dc-hl-blue-active: color-mix(in srgb, var(--dc-hl-blue), var(--dc-hl-blue-border) 24%);
+	--dc-hl-purple-active: color-mix(in srgb, var(--dc-hl-purple), var(--dc-hl-purple-border) 24%);
+	--dc-hl-pink-active: color-mix(in srgb, var(--dc-hl-pink), var(--dc-hl-pink-border) 24%);
+	--dc-hl-red-active: color-mix(in srgb, var(--dc-hl-red), var(--dc-hl-red-border) 24%);
+}
+
+/* Layout is keyed on a `dc-has` class set on the editor / reading-view container.
+   In the editor that class rides on `.cm-editor` via CodeMirror's editorAttributes
+   facet (CM owns that element's className and would strip a raw classList.add); in
+   reading view it's written straight onto `.markdown-reading-view`. Keeping the
+   state on the container — rather than our own child element — lets the body cap
+   and column position use plain descendant selectors, with no parent-from-child
+   matching. The min()/calc clamps keep body and column adjacent (no JS width gate). */
+.cm-editor.dc-has {
+	position: relative;
+}
+.cm-editor.dc-has,
+.markdown-reading-view.dc-has {
+	--dc-sizer-width: min(var(--file-line-width, 50rem), calc(100% - var(--dc-margin-reserve)));
+	--dc-sizer-ml: max(0px, min(calc((100% - var(--file-line-width, 50rem)) / 2), calc(100% - var(--file-line-width, 50rem) - var(--dc-margin-reserve))));
+}
+
+/* Cap the body at its readable width and center the [text + column] block as a
+   unit: an equal computed margin on the far left and to the right of the column.
+   Scoped under `.markdown-source-view.mod-cm6` so it out-specifies Obsidian's own
+   readable-line-width rule (.markdown-source-view.mod-cm6.is-readable-line-width
+   .cm-sizer, four classes) — five classes here win on specificity alone. */
+.markdown-source-view.mod-cm6 .cm-editor.dc-has .cm-sizer {
+	max-width: var(--dc-sizer-width);
+	margin-left: var(--dc-sizer-ml);
+	margin-right: auto;
+}
+
+/* Same treatment for the reading view (separate render path, same math). The extra
+   `.markdown-preview-view` step out-specifies core's three-class readable-line rule
+   (.markdown-preview-view.is-readable-line-width .markdown-preview-sizer). */
+/* `dc-margin` (present whenever the floating column renders, including a lone draft
+   composer) establishes the containing block for the absolutely positioned margin.
+   Kept separate from `dc-has` (the sizer cap) so opening a draft doesn't reflow the
+   text — see issue #15. The editor doesn't need this: CodeMirror already forces
+   `.cm-editor` to position: relative. */
+.markdown-reading-view.dc-margin {
+	position: relative;
+}
+.markdown-reading-view.dc-has .markdown-preview-view .markdown-preview-sizer {
+	max-width: var(--dc-sizer-width);
+	margin-left: var(--dc-sizer-ml);
+	margin-right: auto;
+}
+/* Some blocks inside the sizer carry their own fixed width — the inline title
+   (and Iconize's wrapper around it) is sized to --file-line-width, and the
+   properties block a bit wider. Once the sizer is narrower than that (a small
+   window or pane), they stuck out, the pane scrolled sideways, and the text was
+   cut off on the left with a blank strip on the right. Keep them in the sizer. */
+.cm-editor.dc-has .cm-sizer > *,
+.cm-editor.dc-has .cm-sizer > * > *,
+.markdown-reading-view.dc-has .markdown-preview-sizer > *,
+.markdown-reading-view.dc-has .markdown-preview-sizer > * > * {
+	max-width: 100%;
+	box-sizing: border-box;
+}
+
+/* The highlighted span in the text: fill only by default. The underline slot is
+   always reserved (transparent) so switching styles never shifts the text; the
+   underline/both styles below color it, blended toward transparent (not the
+   full-strength "-border" tone), closer to Notion's own quiet anchor mark. */
+.doc-comment-span {
+	--dc-underline: color-mix(in srgb, var(--dc-highlight-border) 55%, transparent);
+	background-color: var(--dc-highlight-bg);
+	border-bottom: 2px solid transparent;
+	border-radius: 2px;
+	cursor: text;
+	transition: background-color 120ms ease;
+}
+/* "Underline" / "Highlight + underline" annotation styles (see
+   applyAnnotationStyle in highlight-colors.ts). Placed before is-active below
+   so hovering still shows the momentary highlight color regardless of mode —
+   same specificity, source order decides. */
+body.dc-annotation-underline .doc-comment-span {
+	background-color: transparent;
+	border-bottom-color: var(--dc-underline);
+}
+body.dc-annotation-both .doc-comment-span {
+	border-bottom-color: var(--dc-underline);
+}
+/* Per-comment style override (the card's "Change style" menu item): forces this
+   ONE anchor to a highlight or underline regardless of the plugin-wide default
+   above. Needs the same `body` ancestor selector to match that rule's
+   specificity — placed after it, so source order decides in the override's
+   favor either way. Mirrors .dc-color-* below for per-comment color. */
+body .doc-comment-span.dc-style-highlight {
+	background-color: var(--dc-highlight-bg);
+	border-bottom-color: transparent;
+}
+body .doc-comment-span.dc-style-underline {
+	background-color: transparent;
+	border-bottom-color: var(--dc-underline);
+}
+body .doc-comment-span.dc-style-both {
+	background-color: var(--dc-highlight-bg);
+	border-bottom-color: var(--dc-underline);
+}
+/* Per-comment color override (set via the card's "Change color" menu item):
+   re-point this ONE element's --dc-highlight-* at a specific palette entry.
+   Since .doc-comment-span above reads those through var(), a local override
+   here wins over the body-wide default without duplicating the color
+   properties themselves — is-active / is-resolved below still take effect on
+   top, unchanged. */
+.doc-comment-span.dc-color-theme,
+.dc-print-note.dc-color-theme,
+.doc-comment-card.dc-color-theme {
+	--dc-highlight-bg: var(--dc-hl-theme);
+	--dc-highlight-bg-active: var(--dc-hl-theme-active);
+	--dc-highlight-border: var(--dc-hl-theme-border);
+}
+.doc-comment-span.dc-color-yellow,
+.dc-print-note.dc-color-yellow,
+.doc-comment-card.dc-color-yellow {
+	--dc-highlight-bg: var(--dc-hl-yellow);
+	--dc-highlight-bg-active: var(--dc-hl-yellow-active);
+	--dc-highlight-border: var(--dc-hl-yellow-border);
+}
+.doc-comment-span.dc-color-green,
+.dc-print-note.dc-color-green,
+.doc-comment-card.dc-color-green {
+	--dc-highlight-bg: var(--dc-hl-green);
+	--dc-highlight-bg-active: var(--dc-hl-green-active);
+	--dc-highlight-border: var(--dc-hl-green-border);
+}
+.doc-comment-span.dc-color-blue,
+.dc-print-note.dc-color-blue,
+.doc-comment-card.dc-color-blue {
+	--dc-highlight-bg: var(--dc-hl-blue);
+	--dc-highlight-bg-active: var(--dc-hl-blue-active);
+	--dc-highlight-border: var(--dc-hl-blue-border);
+}
+.doc-comment-span.dc-color-purple,
+.dc-print-note.dc-color-purple,
+.doc-comment-card.dc-color-purple {
+	--dc-highlight-bg: var(--dc-hl-purple);
+	--dc-highlight-bg-active: var(--dc-hl-purple-active);
+	--dc-highlight-border: var(--dc-hl-purple-border);
+}
+.doc-comment-span.dc-color-pink,
+.dc-print-note.dc-color-pink,
+.doc-comment-card.dc-color-pink {
+	--dc-highlight-bg: var(--dc-hl-pink);
+	--dc-highlight-bg-active: var(--dc-hl-pink-active);
+	--dc-highlight-border: var(--dc-hl-pink-border);
+}
+.doc-comment-span.dc-color-red,
+.dc-print-note.dc-color-red,
+.doc-comment-card.dc-color-red {
+	--dc-highlight-bg: var(--dc-hl-red);
+	--dc-highlight-bg-active: var(--dc-hl-red-active);
+	--dc-highlight-border: var(--dc-hl-red-border);
+}
+.doc-comment-span.dc-color-orange,
+.dc-print-note.dc-color-orange,
+.doc-comment-card.dc-color-orange {
+	--dc-highlight-bg: var(--dc-hl-orange);
+	--dc-highlight-bg-active: var(--dc-hl-orange-active);
+	--dc-highlight-border: var(--dc-hl-orange-border);
+}
+.doc-comment-span.dc-color-brown,
+.dc-print-note.dc-color-brown,
+.doc-comment-card.dc-color-brown {
+	--dc-highlight-bg: var(--dc-hl-brown);
+	--dc-highlight-bg-active: var(--dc-hl-brown-active);
+	--dc-highlight-border: var(--dc-hl-brown-border);
+}
+.doc-comment-span.dc-color-gray,
+.dc-print-note.dc-color-gray,
+.doc-comment-card.dc-color-gray {
+	--dc-highlight-bg: var(--dc-hl-gray);
+	--dc-highlight-bg-active: var(--dc-hl-gray-active);
+	--dc-highlight-border: var(--dc-hl-gray-border);
+}
+
+/* ── Inline color/highlight INSIDE a comment's own text ───────────────────
+   Written by the mini text-format toolbar (ui/text-toolbar.ts) into a
+   comment's markdown as <span class="dc-fg-*">/<mark class="dc-mark-*">,
+   then rendered by MarkdownRenderer like any other raw inline HTML. Reuses
+   the same --dc-hl-* variables as the anchor-highlight palette above (the
+   "-border" tone already matches the sibling Notion Selection Toolbar
+   plugin's text-color hex values exactly) rather than defining a third copy
+   of the same 9 colors. */
+.dc-fg-gray { color: var(--dc-hl-gray-border); }
+.dc-fg-brown { color: var(--dc-hl-brown-border); }
+.dc-fg-orange { color: var(--dc-hl-orange-border); }
+.dc-fg-yellow { color: var(--dc-hl-yellow-border); }
+.dc-fg-green { color: var(--dc-hl-green-border); }
+.dc-fg-blue { color: var(--dc-hl-blue-border); }
+.dc-fg-purple { color: var(--dc-hl-purple-border); }
+.dc-fg-pink { color: var(--dc-hl-pink-border); }
+.dc-fg-red { color: var(--dc-hl-red-border); }
+
+.dc-mark-gray { background-color: var(--dc-hl-gray); color: inherit; }
+.dc-mark-brown { background-color: var(--dc-hl-brown); color: inherit; }
+.dc-mark-orange { background-color: var(--dc-hl-orange); color: inherit; }
+.dc-mark-yellow { background-color: var(--dc-hl-yellow); color: inherit; }
+.dc-mark-green { background-color: var(--dc-hl-green); color: inherit; }
+.dc-mark-blue { background-color: var(--dc-hl-blue); color: inherit; }
+.dc-mark-purple { background-color: var(--dc-hl-purple); color: inherit; }
+.dc-mark-pink { background-color: var(--dc-hl-pink); color: inherit; }
+.dc-mark-red { background-color: var(--dc-hl-red); color: inherit; }
+
+/* When comments are toggled off, drop the highlight entirely so the prose reads
+   clean. Keyed on `dc-highlights` (which follows the master toggle), NOT on
+   `dc-has` (the inline column) — so highlights persist when the sidebar panel
+   hosts the cards and the inline column has stepped aside. */
+.cm-editor:not(.dc-highlights) .doc-comment-span,
+.markdown-reading-view:not(.dc-highlights) .doc-comment-span {
+	background-color: transparent;
+	border-bottom-color: transparent;
+	cursor: text;
+	pointer-events: none;
+}
+/* Likewise drop resolved highlights when resolved comments are hidden. */
+.cm-editor.dc-hide-resolved .doc-comment-span.is-resolved,
+.markdown-reading-view.dc-hide-resolved .doc-comment-span.is-resolved {
+	background-color: transparent;
+	border-bottom-color: transparent;
+	cursor: text;
+	pointer-events: none;
+}
+/* Hover/active tint. `body` + placement after the annotation-style rules keeps
+   it winning over Underline / per-comment style backgrounds. Reading view uses
+   .is-active; the editor uses the .dc-active-anchor decoration (editor/active.ts). */
+body .doc-comment-span.is-active,
+body .dc-active-anchor .doc-comment-span {
+	background-color: var(--dc-highlight-bg-active);
+}
+/* Editor: the hover mark sits inside the highlight, so it only adds a light
+   tint on top instead of stacking a second full-strength fill. */
+body .doc-comment-span .dc-active-anchor {
+	background-color: color-mix(in srgb, var(--dc-highlight-border) 20%, transparent);
+}
+.doc-comment-span.is-resolved {
+	background-color: transparent;
+	border-bottom: 1px dashed var(--text-faint);
+}
+/* Obsidian renders Live Preview tables as nested editor widgets, outside the
+   parent CodeMirror decoration tree. The table view plugin maps comment anchors
+   into those cells and exposes non-mutating CSS Custom Highlight ranges. */
+::highlight(notion-style-comments-table) {
+	background-color: var(--dc-highlight-bg);
+}
+body.dc-annotation-underline ::highlight(notion-style-comments-table) {
+	background-color: transparent;
+	text-decoration: underline;
+}
+body.dc-annotation-both ::highlight(notion-style-comments-table) {
+	text-decoration: underline;
+}
+::highlight(notion-style-comments-table-resolved) {
+	background-color: hsla(0, 0%, 50%, 0.12);
+	text-decoration: underline;
+}
+/* Commented text inside inline HTML (`<span>`, `<mark>`, `<strong>`, …) in Live
+   Preview: rendered as a widget over the source, so the normal mark can't show.
+   editor/html-highlights.ts paints those parts with CSS Custom Highlights named
+   nsc-html-<color>-<style>, mirroring .doc-comment-span's color and style. */
+::highlight(nsc-html-default-default),
+::highlight(nsc-html-default-highlight),
+::highlight(nsc-html-default-both) {
+	background-color: var(--dc-highlight-bg);
+}
+::highlight(nsc-html-default-underline),
+::highlight(nsc-html-default-both),
+body.dc-annotation-underline ::highlight(nsc-html-default-default),
+body.dc-annotation-both ::highlight(nsc-html-default-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-highlight-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-default-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-theme-default),
+::highlight(nsc-html-theme-highlight),
+::highlight(nsc-html-theme-both) {
+	background-color: var(--dc-hl-theme);
+}
+::highlight(nsc-html-theme-underline),
+::highlight(nsc-html-theme-both),
+body.dc-annotation-underline ::highlight(nsc-html-theme-default),
+body.dc-annotation-both ::highlight(nsc-html-theme-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-theme-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-theme-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-yellow-default),
+::highlight(nsc-html-yellow-highlight),
+::highlight(nsc-html-yellow-both) {
+	background-color: var(--dc-hl-yellow);
+}
+::highlight(nsc-html-yellow-underline),
+::highlight(nsc-html-yellow-both),
+body.dc-annotation-underline ::highlight(nsc-html-yellow-default),
+body.dc-annotation-both ::highlight(nsc-html-yellow-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-yellow-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-yellow-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-green-default),
+::highlight(nsc-html-green-highlight),
+::highlight(nsc-html-green-both) {
+	background-color: var(--dc-hl-green);
+}
+::highlight(nsc-html-green-underline),
+::highlight(nsc-html-green-both),
+body.dc-annotation-underline ::highlight(nsc-html-green-default),
+body.dc-annotation-both ::highlight(nsc-html-green-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-green-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-green-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-blue-default),
+::highlight(nsc-html-blue-highlight),
+::highlight(nsc-html-blue-both) {
+	background-color: var(--dc-hl-blue);
+}
+::highlight(nsc-html-blue-underline),
+::highlight(nsc-html-blue-both),
+body.dc-annotation-underline ::highlight(nsc-html-blue-default),
+body.dc-annotation-both ::highlight(nsc-html-blue-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-blue-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-blue-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-purple-default),
+::highlight(nsc-html-purple-highlight),
+::highlight(nsc-html-purple-both) {
+	background-color: var(--dc-hl-purple);
+}
+::highlight(nsc-html-purple-underline),
+::highlight(nsc-html-purple-both),
+body.dc-annotation-underline ::highlight(nsc-html-purple-default),
+body.dc-annotation-both ::highlight(nsc-html-purple-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-purple-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-purple-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-pink-default),
+::highlight(nsc-html-pink-highlight),
+::highlight(nsc-html-pink-both) {
+	background-color: var(--dc-hl-pink);
+}
+::highlight(nsc-html-pink-underline),
+::highlight(nsc-html-pink-both),
+body.dc-annotation-underline ::highlight(nsc-html-pink-default),
+body.dc-annotation-both ::highlight(nsc-html-pink-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-pink-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-pink-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-red-default),
+::highlight(nsc-html-red-highlight),
+::highlight(nsc-html-red-both) {
+	background-color: var(--dc-hl-red);
+}
+::highlight(nsc-html-red-underline),
+::highlight(nsc-html-red-both),
+body.dc-annotation-underline ::highlight(nsc-html-red-default),
+body.dc-annotation-both ::highlight(nsc-html-red-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-red-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-red-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-orange-default),
+::highlight(nsc-html-orange-highlight),
+::highlight(nsc-html-orange-both) {
+	background-color: var(--dc-hl-orange);
+}
+::highlight(nsc-html-orange-underline),
+::highlight(nsc-html-orange-both),
+body.dc-annotation-underline ::highlight(nsc-html-orange-default),
+body.dc-annotation-both ::highlight(nsc-html-orange-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-orange-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-orange-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-brown-default),
+::highlight(nsc-html-brown-highlight),
+::highlight(nsc-html-brown-both) {
+	background-color: var(--dc-hl-brown);
+}
+::highlight(nsc-html-brown-underline),
+::highlight(nsc-html-brown-both),
+body.dc-annotation-underline ::highlight(nsc-html-brown-default),
+body.dc-annotation-both ::highlight(nsc-html-brown-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-brown-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-brown-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-gray-default),
+::highlight(nsc-html-gray-highlight),
+::highlight(nsc-html-gray-both) {
+	background-color: var(--dc-hl-gray);
+}
+::highlight(nsc-html-gray-underline),
+::highlight(nsc-html-gray-both),
+body.dc-annotation-underline ::highlight(nsc-html-gray-default),
+body.dc-annotation-both ::highlight(nsc-html-gray-default) {
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-hl-gray-border) 55%, transparent);
+}
+body.dc-annotation-underline ::highlight(nsc-html-gray-default) {
+	background-color: transparent;
+}
+::highlight(nsc-html-resolved) {
+	text-decoration: underline 1px dashed var(--text-faint);
+}
+
+/* A selected no-space marker needs distinct caret endpoints, but the raw HTML
+   comment must never become visible or take layout width (especially in tables). */
+.dc-comment-marker {
+	display: inline-block;
+	inline-size: 1px;
+	block-size: 1em;
+	margin-inline-end: -1px;
+	overflow: hidden;
+	opacity: 0;
+	pointer-events: none;
+	user-select: none;
+	vertical-align: text-bottom;
+}
+.doc-comment-span.dc-flash {
+	animation: dc-flash 900ms ease;
+}
+@keyframes dc-flash {
+	0%, 100% { background-color: var(--dc-highlight-bg); }
+	30% { background-color: var(--dc-highlight-bg-active); }
+}
+.doc-comment-card.dc-flash {
+	animation: dc-card-flash 1000ms ease;
+}
+@keyframes dc-card-flash {
+	0%, 100% { box-shadow: var(--shadow-s); }
+	25% { box-shadow: 0 0 0 2px var(--dc-accent); }
+}
+
+/* The floating margin column. Overlay inside the editor; clipped to viewport. */
+.doc-comment-margin {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: var(--dc-margin-width);
+	/* Vertical-only: when several cards stack close together and their combined
+	   height exceeds the visible pane, this lets the column scroll internally
+	   (independent of the note's own scroll) so the lower ones are reachable
+	   instead of being silently clipped away with no way to see them. Scrolling
+	   still works while pointer-events stays none here — hovering a CARD (which
+	   sets pointer-events: auto) is enough for the wheel event to reach this
+	   scrollable ancestor; empty gaps between cards still click through to the
+	   editor beneath, as before. */
+	overflow-x: hidden;
+	overflow-y: auto;
+	scrollbar-width: thin;
+	pointer-events: none;
+	z-index: var(--layer-popover, 30);
+}
+/* Pin the column right after the readable-width text (CSS-only, so it never
+   jumps on focus). Clamped so it can't push off the right edge on narrow panes.
+   Keyed on the container's dc-has (set on .cm-editor / .markdown-reading-view). */
+/* In the editor the column lives inside the note's own scroller, so it moves
+   with the text and must not scroll by itself; cards stacked below the visible
+   area extend the note's scroll range instead. (Reading view keeps the column
+   beside its scroller, with the internal scroll above.) */
+.cm-editor .doc-comment-margin {
+	overflow: visible;
+}
+.cm-editor.dc-has .doc-comment-margin,
+.markdown-reading-view.dc-has .doc-comment-margin {
+	/* Mirror of the sizer's centering math: column begins right where the
+	   centered text ends. Clamped so it never runs off the right edge. */
+	left: calc(var(--dc-sizer-ml) + var(--dc-sizer-width));
+	right: auto;
+}
+/* Too narrow to reserve the column (text is back to full width, see
+   --dc-margin-reserve above) — pin the column to the right edge instead of the
+   now-meaningless sizer math, so a revealed card floats over the text. Same
+   specificity as the .dc-has rule above; this one must stay after it in the
+   file so it wins when both classes are present. */
+.cm-editor.dc-narrow .doc-comment-margin,
+.markdown-reading-view.dc-narrow .doc-comment-margin {
+	left: auto;
+	right: 0;
+}
+
+/* ── Folded-section comment badge ──────────────────────────────────────────
+   Stands in for the full card(s) whenever a comment's anchor sits inside a
+   toggled-closed (folded) heading/list/quote — clicking it reveals the thread
+   in the sidebar instead of leaving a card floating next to hidden text. */
+.dc-fold-badge {
+	position: absolute;
+	left: var(--dc-card-pad);
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 20px;
+	padding: 0 7px;
+	border-radius: 10px;
+	background-color: var(--background-modifier-hover);
+	color: var(--text-muted);
+	font-size: var(--font-smaller);
+	font-variant-numeric: tabular-nums;
+	cursor: pointer;
+	pointer-events: auto;
+	white-space: nowrap;
+	user-select: none;
+	transition: background-color 120ms ease, color 120ms ease;
+}
+.dc-fold-badge:hover {
+	background-color: var(--background-modifier-border);
+	color: var(--text-normal);
+}
+.dc-fold-badge .svg-icon {
+	width: 11px;
+	height: 11px;
+	flex-shrink: 0;
+}
+.dc-fold-badge.dc-offscreen {
+	display: none;
+}
+
+/* ── Card ──────────────────────────────────────────────────────────────── */
+/* Comments always use the interface font, never the note's text font — a
+   per-note font (a cssclass like a serif note setting --font-text, or a snippet
+   forcing font-family with !important on everything in the note) shouldn't
+   restyle the comments. The `:not(#dc-font)` adds id-level weight so this wins
+   over such snippets; code keeps its monospace font. Covers the margin and
+   sidebar cards and the comments printed into PDF exports. */
+.doc-comment-card:not(#dc-font),
+.doc-comment-card :not(#dc-font):not(code):not(code *):not(pre):not(pre *) {
+	font-family: var(--font-interface);
+}
+/* Printed notes sit inside the note's rendered content, where such snippets
+   apply with !important — the one place this needs it too. */
+.dc-print-note:not(#dc-font),
+.dc-print-note :not(#dc-font):not(code):not(code *):not(pre):not(pre *) {
+	font-family: var(--font-interface) !important;
+}
+.doc-comment-card {
+	position: absolute;
+	left: var(--dc-card-pad);
+	right: var(--dc-card-pad);
+	box-sizing: border-box;
+	padding: 8px 12px 10px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	box-shadow: none;
+	font-size: var(--font-ui-small);
+	line-height: 1.25;
+	color: var(--text-normal);
+	pointer-events: auto;
+	/* No transition on `top`: cards must track the scroll exactly. Animating top
+	   makes them lag/swim behind the scroll (and restacks snap instantly, which is
+	   fine). Keep transitions for hover transform only. */
+	transition: transform 120ms ease, background-color 120ms ease;
+}
+.doc-comment-card:hover,
+.doc-comment-card.is-active,
+.doc-comment-card.is-open {
+	/* No colored border on the card itself (that's reserved for the text fields).
+	   Just a very subtle background lift (half-strength overlay) and a 2px nudge
+	   to the left, like Notion. No shadows. */
+	background-color: color-mix(in srgb, var(--background-primary), var(--background-modifier-hover) 30%);
+	box-shadow: none;
+	transform: translateX(-2px);
+	z-index: 2;
+}
+/* Narrow pane: cards don't float persistently — hidden until you hover their
+   anchor in the text (or the card itself, or it's open for a reply). Kept
+   positioned via visibility (not display) so the margin's stacking pass still
+   measures and places it correctly while hidden — it's ready the instant it's
+   revealed instead of jumping into place a frame later. Since it now floats
+   over the text rather than beside it, give it a shadow to lift it off the
+   page. */
+.cm-editor.dc-narrow .doc-comment-card:not(.is-draft),
+.markdown-reading-view.dc-narrow .doc-comment-card:not(.is-draft) {
+	visibility: hidden;
+	pointer-events: none;
+}
+.cm-editor.dc-narrow .doc-comment-card:hover,
+.cm-editor.dc-narrow .doc-comment-card.is-active,
+.cm-editor.dc-narrow .doc-comment-card.is-open,
+.markdown-reading-view.dc-narrow .doc-comment-card:hover,
+.markdown-reading-view.dc-narrow .doc-comment-card.is-active,
+.markdown-reading-view.dc-narrow .doc-comment-card.is-open {
+	visibility: visible;
+	pointer-events: auto;
+	/* Plain editor background here, not the hover-lift tint below — this is a
+	   popover over the text, not an item in a list, so it should read as part
+	   of the page rather than "selected." A light shadow (not --shadow-l) is
+	   what actually separates it from the text underneath. */
+	background-color: var(--background-primary);
+	box-shadow: var(--shadow-s);
+}
+.doc-comment-card.is-resolved {
+	opacity: 0.65;
+}
+.cm-editor.dc-hide-resolved .doc-comment-card.is-resolved,
+.markdown-reading-view.dc-hide-resolved .doc-comment-card.is-resolved,
+.doc-comment-card.dc-offscreen {
+	display: none;
+}
+
+/* ── Sidebar-only quoted selection ─────────────────────────────────────────
+   Shown above the thread only when the card has no margin/anchor to visually
+   tie it to the note (see card.ts render()). Clamped to 2 lines — it's just
+   a "what was this about" reminder, not the comment itself. */
+.dc-card-quote {
+	margin-bottom: 8px;
+	padding: 2px 8px;
+	border-left: 2px solid var(--dc-highlight-border);
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	line-height: 1.4;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	display: -webkit-box;
+	-webkit-line-clamp: 2;
+	-webkit-box-orient: vertical;
+}
+
+/* ── Collapse a long card (Notion-style "Show more") ───────────────────── */
+.dc-card-clip {
+	position: relative;
+}
+.dc-card-clip.dc-clamped {
+	/* ~6 lines of comment text (line-height: 1.25) plus the entry header. Keep
+	   in sync with CLAMP_HEIGHT in card.ts. */
+	max-height: 125px;
+	overflow: hidden;
+	/* Reach into the card's left padding (and give it back as padding) so things
+	   that hang left of the text — task-list checkboxes and custom checkbox
+	   icons — aren't cut in half by the clip and fade mask while folded. */
+	margin-left: -10px;
+	padding-left: 10px;
+	/* Fade the truncated text to transparent by MASKING it (not overlaying a colored
+	   gradient), so the card's real background shows through and the fade matches the
+	   card in any state — hover or not — with no color to keep in sync. Short fade
+	   (last ~15%, about one line) — text stays readable almost to the very bottom,
+	   so "more" (anchored at this box's bottom edge) reads as sitting right on the
+	   last line instead of floating in a large dead zone below it. */
+	-webkit-mask-image: linear-gradient(to bottom, #000 85%, transparent);
+	mask-image: linear-gradient(to bottom, #000 85%, transparent);
+}
+.dc-card-foot {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 12px;
+	margin-top: 6px;
+}
+.dc-card-foot.is-empty {
+	display: none;
+}
+/* "less" on an unfolded long thread: bottom-right, where "more" sits when folded. */
+.dc-card-foot.dc-foot-end {
+	justify-content: flex-end;
+	margin-top: 2px;
+}
+/* Collapsed "more": bottom-right corner, over the faded-out end of the text
+   (Notion-style — reads as a continuation of the truncated line, not a
+   separate button row), rather than centered across the whole card. A small
+   padding-top (not the fade's whole height) keeps it close to the now-short
+   fade zone above, and padding-right keeps it off the card's own right edge
+   instead of flush against it. */
+.dc-card-foot.dc-foot-overlay {
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	margin: 0;
+	padding-top: 4px;
+	padding-right: 4px;
+	justify-content: flex-end;
+}
+.dc-foot-btn {
+	color: var(--text-muted);
+	font-size: var(--font-ui-smaller);
+	font-weight: var(--font-medium);
+	cursor: pointer;
+}
+/* Dimmer than the base .dc-foot-btn — "more" should read as a quiet
+   affordance blended into the fade, not a prominent link. "Open in sidebar"
+   (the non-overlay footer) keeps the more legible base color. */
+.dc-foot-overlay .dc-foot-btn {
+	color: var(--text-faint);
+}
+.dc-foot-overlay .dc-foot-btn:hover {
+	color: var(--text-muted);
+}
+.dc-foot-btn:hover {
+	color: var(--text-normal);
+	text-decoration: underline;
+}
+
+/* ── Thread entries ────────────────────────────────────────────────────── */
+.dc-thread {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.dc-entry {
+	position: relative;
+}
+.dc-entry__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+	margin-bottom: 2px;
+}
+.dc-entry__meta {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+	min-width: 0;
+}
+.dc-entry__author {
+	font-weight: var(--font-semibold);
+	font-size: var(--font-smaller);
+	color: var(--text-muted);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* Your profile photo on your own entries (ui/profile.ts sets the variable and
+   classes on <body>). Small and round, sitting just before your name. */
+.dc-avatar {
+	display: none;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--dc-my-avatar) center / cover no-repeat;
+	align-self: center;
+}
+body.dc-has-avatar .dc-entry.is-mine .dc-avatar {
+	display: inline-block;
+}
+body.dc-hide-my-profile .dc-entry.is-mine .dc-avatar,
+body.dc-hide-my-profile .dc-entry.is-mine .dc-entry__author {
+	display: none;
+}
+/* Settings preview of the chosen photo. */
+.dc-avatar.dc-avatar--preview {
+	display: inline-block;
+	width: 24px;
+	height: 24px;
+	background-color: var(--background-modifier-border);
+}
+.dc-avatar.dc-avatar--preview.is-empty {
+	display: none;
+}
+/* Compact card view (status bar / settings): margin cards show only the comment
+   text. Opening a card (click) brings back the header, buttons, and reactions. */
+body.dc-compact-cards .doc-comment-margin .doc-comment-card:not(.is-open) .dc-entry__head,
+body.dc-compact-cards .doc-comment-margin .doc-comment-card:not(.is-open) .dc-entry__reactions {
+	display: none;
+}
+body.dc-compact-cards .doc-comment-margin .doc-comment-card:not(.is-open) {
+	padding-top: 6px;
+	padding-bottom: 6px;
+}
+body.dc-compact-cards .doc-comment-margin .doc-comment-card:not(.is-open) .dc-thread {
+	gap: 6px;
+}
+/* "Show author names" off (body class set by applyAuthorVisibility in main.ts). */
+body.dc-hide-author .dc-entry__author {
+	display: none;
+}
+.dc-entry__time {
+	color: var(--text-muted);
+	font-size: var(--font-smaller);
+	flex-shrink: 0;
+}
+.dc-entry__text {
+	overflow-wrap: anywhere;
+	color: var(--text-normal);
+	cursor: text;
+}
+/* `---` in a comment: a thin divider with normal line spacing, not the note's
+   big section break (Reading view's hr margins were huge inside a card). */
+.dc-entry__text hr,
+.dc-print-note__text hr {
+	margin: 4px 0;
+	border: none;
+	border-top: 1px solid var(--background-modifier-border);
+	height: 0;
+}
+.dc-entry__text--empty {
+	display: block;
+	width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-faint);
+	font: inherit;
+	font-style: italic;
+	line-height: inherit;
+	text-align: left;
+	cursor: text;
+}
+.dc-entry__text--empty:hover,
+.dc-entry__text--empty:focus,
+.dc-entry__text--empty:focus-visible,
+.dc-entry__text--empty:active {
+	background: transparent;
+	box-shadow: none;
+	color: var(--text-faint);
+}
+/* Comment text is Markdown-rendered: tighten block spacing so a one-line comment
+   reads like plain text, and keep code / lists / quotes legible inside the card. */
+.dc-entry__text > :first-child {
+	margin-top: 0;
+}
+.dc-entry__text > :last-child {
+	margin-bottom: 0;
+}
+.dc-entry__text p {
+	margin: 0 0 0.4em;
+}
+.dc-entry__text ul,
+.dc-entry__text ol {
+	margin: 0.2em 0;
+	padding-left: 1.4em;
+}
+.dc-entry__text pre {
+	margin: 0.4em 0;
+	padding: 8px;
+	overflow-x: auto;
+}
+.dc-entry__text blockquote {
+	margin: 0.3em 0;
+	padding-left: 0.8em;
+	border-left: 2px solid var(--background-modifier-border);
+}
+.dc-entry__text code {
+	font-family: var(--font-monospace);
+	font-size: 0.9em;
+	background-color: var(--background-secondary-alt);
+	padding: 2px 4px;
+	border-radius: var(--radius-s, 4px);
+}
+.dc-entry__text pre code {
+	padding: 0;
+	background-color: transparent;
+	font-size: inherit;
+}
+/* A ==highlight== typed inside a comment renders as a plain <mark> — this
+   container isn't inside Obsidian's own `.markdown-rendered` note preview, so
+   without this it falls back to the browser's bare default yellow instead of
+   the vault's theme color. Excludes marks from the mini text-format toolbar
+   (dc-mark-*): those carry their own specific color and must NOT be
+   overridden to the theme default — this selector's specificity (one class +
+   `mark`) would otherwise beat a bare `.dc-mark-<id>` rule regardless of
+   which color was actually picked. */
+.dc-entry__text mark:not([class*="dc-mark-"]) {
+	background-color: var(--text-highlight-bg);
+	color: inherit;
+	border-radius: 2px;
+}
+.dc-entry__text a {
+	color: var(--link-color);
+	text-decoration: var(--link-decoration);
+}
+.dc-entry__text a:hover {
+	color: var(--link-color-hover);
+	text-decoration: var(--link-decoration-hover);
+}
+.dc-entry__text h1,
+.dc-entry__text h2,
+.dc-entry__text h3,
+.dc-entry__text h4,
+.dc-entry__text h5,
+.dc-entry__text h6 {
+	margin-top: 0.5em;
+	margin-bottom: 0.2em;
+	font-weight: var(--font-semibold);
+	line-height: 1.2;
+}
+.dc-entry__text h1 { font-size: 1.25em; }
+.dc-entry__text h2 { font-size: 1.15em; }
+.dc-entry__text h3 { font-size: 1.05em; }
+.dc-entry__text h4,
+.dc-entry__text h5,
+.dc-entry__text h6 { font-size: 1em; }
+
+/* ── Action bar ────────────────────────────────────────────────────────
+   Sits inline in the header row, right-aligned next to author/time. Always
+   visible (margin and sidebar alike) — the hover-to-reveal version kept
+   breaking, so it isn't worth the "clean until you hover" trade-off. */
+.dc-entry__bar {
+	display: flex;
+	gap: 2px;
+	flex-shrink: 0;
+}
+.dc-entry__bar .dc-act.dc-act--delete:hover {
+	background: color-mix(in srgb, var(--text-error, #ff4d4f) 12%, transparent);
+	color: var(--text-error, #ff4d4f);
+}
+.dc-entry__bar .dc-act {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: none;
+	font-size: 13px;
+	line-height: 1;
+	/* Concentric with the bar: inner radius = outer radius − bar padding (2px). */
+	border-radius: calc(var(--radius-m, 8px) - 2px);
+	background: transparent;
+	color: var(--text-muted);
+	box-shadow: none;
+	cursor: pointer;
+}
+.dc-entry__bar .dc-act:hover {
+	/* Blends into the card until hovered, then fills like the composer's
+	   round buttons (.dc-round) — consistent flat-icon-button treatment. */
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+.dc-act .svg-icon {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+}
+
+/* ── Reactions ─────────────────────────────────────────────────────────── */
+.dc-entry__reactions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 6px;
+}
+.dc-reaction {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	padding: 0 7px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 11px;
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: var(--font-smaller);
+	box-shadow: none;
+	cursor: pointer;
+}
+.dc-reaction:hover {
+	border-color: var(--background-modifier-border-hover);
+}
+.dc-reaction.is-mine {
+	background-color: var(--background-modifier-hover);
+	border-color: var(--dc-accent);
+	color: var(--text-normal);
+}
+.dc-reaction__emoji {
+	font-size: 13px;
+	line-height: 1;
+}
+.dc-reaction__count {
+	font-variant-numeric: tabular-nums;
+}
+
+/* ── Composer + edit field (boxed, Notion-style) ───────────────────────── */
+.dc-field {
+	margin-top: 8px;
+	padding: 6px 8px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	background-color: var(--background-modifier-form-field);
+	transition: border-color 100ms ease;
+}
+.dc-field:focus-within {
+	border-color: var(--dc-accent);
+}
+.dc-field--edit {
+	margin-top: 4px;
+}
+.is-draft .dc-field {
+	margin-top: 0;
+}
+.dc-field__input {
+	width: 100%;
+	resize: none;
+	overflow: hidden;
+	padding: 0;
+	border: none;
+	background: transparent;
+	color: var(--text-normal);
+	font-family: inherit;
+	font-size: var(--font-ui-small);
+	line-height: 1.5;
+}
+.dc-field__input:focus {
+	box-shadow: none;
+	outline: none;
+}
+.dc-field__actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 6px;
+	margin-top: 4px;
+}
+/* Default background is the CARD's color (--background-primary), not
+   transparent — these buttons sit inside .dc-field, which has its own grey
+   --background-modifier-form-field background, so "transparent" would show
+   that grey instead of matching the card. Confirm keeps a tint of accent
+   color (icon only) so Save/Send still reads as the primary action. */
+/* Selectors include `.dc-field__actions button` to out-rank Obsidian's own
+   `button:not(.clickable-icon)` styles without !important. */
+.dc-field__actions button.dc-round {
+	flex: 0 0 auto;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: none;
+	border-radius: var(--radius-s, 4px);
+	background-color: var(--background-primary);
+	color: var(--text-muted);
+	box-shadow: none;
+	cursor: pointer;
+	margin: 0;
+	transition: background-color 150ms ease, color 150ms ease;
+}
+.dc-field__actions button.dc-round:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+.dc-field__actions button.dc-round .svg-icon {
+	width: 15px;
+	height: 15px;
+	flex-shrink: 0;
+}
+.dc-field__actions button.dc-round--confirm {
+	color: var(--text-normal);
+}
+.dc-field__actions button.dc-round--confirm:hover {
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+
+/* ── Emoji picker popover ──────────────────────────────────────────────── */
+.dc-pop {
+	position: fixed;
+	z-index: var(--layer-menu, 50);
+	display: flex;
+	gap: 2px;
+	padding: 4px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	box-shadow: var(--shadow-l);
+}
+.dc-pop__emoji {
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	/* Concentric with the popover: inner radius = outer radius − popover padding (4px). */
+	border-radius: calc(var(--radius-m, 8px) - 4px);
+	background: transparent;
+	font-size: 17px;
+	line-height: 1;
+	box-shadow: none;
+	cursor: pointer;
+}
+.dc-pop__emoji:hover {
+	background-color: var(--background-modifier-hover);
+}
+/* Reaction picker: quick row, then (after "+") a type-in box and every emoji. */
+.dc-pop.dc-pop--react {
+	flex-direction: column;
+}
+.dc-pop__row {
+	display: flex;
+	gap: 2px;
+}
+.dc-pop__more {
+	color: var(--text-muted);
+	font-size: 18px;
+}
+.dc-pop.is-expanded {
+	width: 300px;
+	gap: 6px;
+}
+.dc-pop__input {
+	width: 100%;
+	font-size: var(--font-ui-small);
+}
+.dc-pop__all {
+	max-height: 260px;
+	overflow-y: auto;
+}
+.dc-pop__group {
+	margin: 6px 2px 2px;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+}
+.dc-pop__grid {
+	display: grid;
+	grid-template-columns: repeat(8, 1fr);
+	gap: 2px;
+}
+
+/* ── Color swatch popover (the "Change color" menu item) ──────────────────
+   Same popover shell as the emoji picker (.dc-pop), just circular color
+   swatches instead of emoji buttons. */
+.dc-pop--colors {
+	flex-wrap: wrap;
+	max-width: 180px;
+}
+.dc-color-swatch {
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 50%;
+	box-shadow: none;
+	cursor: pointer;
+}
+.dc-color-swatch:hover {
+	border-color: var(--dc-accent);
+}
+.dc-color-swatch.is-selected {
+	box-shadow: 0 0 0 2px var(--dc-accent);
+}
+.dc-color-swatch--default {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: var(--background-secondary);
+	color: var(--text-muted);
+}
+.dc-color-swatch--default .svg-icon {
+	width: 12px;
+	height: 12px;
+}
+/* Text-color variant (used by the mini text-format toolbar): a bold "A" in
+   the swatch's own color on a neutral background, rather than a solid-color
+   circle — a solid circle reads as a highlight, not a text color. */
+.dc-color-swatch--text {
+	background-color: var(--background-secondary);
+	font-weight: 600;
+	font-size: 12px;
+}
+
+/* ── Mini text-format toolbar (ui/text-toolbar.ts) ─────────────────────────
+   Appears above a comment textarea when text inside it is selected: bold,
+   italic, underline, strikethrough, then text color / highlight — a
+   stripped-down version of the Notion Selection Toolbar plugin's floating
+   toolbar, scoped to comment composing/editing. */
+.dc-text-toolbar {
+	position: fixed;
+	z-index: var(--layer-popover, 70);
+	display: none;
+	align-items: center;
+	gap: 2px;
+	padding: 4px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	box-shadow: var(--shadow-l, 0 4px 16px rgba(0, 0, 0, 0.2));
+	font-size: 13px;
+	user-select: none;
+}
+.dc-text-toolbar.is-visible {
+	display: flex;
+}
+.dc-text-toolbar.is-measuring {
+	visibility: hidden;
+}
+.dc-text-toolbar .dc-text-toolbar__btn {
+	appearance: none;
+	margin: 0;
+	padding: 0;
+	border: none;
+	background: none;
+	box-shadow: none;
+	font: inherit;
+	box-sizing: border-box;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	border-radius: var(--radius-s, 4px);
+	color: var(--text-normal);
+	cursor: pointer;
+}
+.dc-text-toolbar__btn:hover {
+	background-color: var(--background-modifier-hover);
+}
+.dc-text-toolbar__btn .svg-icon {
+	width: 14px;
+	height: 14px;
+}
+.dc-text-toolbar__sep {
+	width: 1px;
+	align-self: stretch;
+	margin: 2px 2px;
+	background: var(--background-modifier-border);
+	flex-shrink: 0;
+}
+/* Bold/italic/underline/strikethrough: plain text glyphs, not icons — same
+   reasoning as the color buttons below. */
+.dc-text-toolbar__bold {
+	font-weight: 700;
+}
+.dc-text-toolbar__italic {
+	font-style: italic;
+}
+.dc-text-toolbar__underline {
+	text-decoration: underline;
+}
+.dc-text-toolbar__strike {
+	text-decoration: line-through;
+}
+/* Both color buttons are a plain "A" glyph, not an icon — sized down from the
+   inherited page font-size (which read as too large/heavy in a 26px button),
+   and muted rather than full-strength text color so the letter itself reads
+   as a subtle control, not another piece of emphasized content. Deliberately
+   icon-free so there's no icon-name lookup to silently fail. */
+.dc-text-toolbar__a {
+	position: relative;
+	font-weight: 600;
+	font-size: 13px;
+	font-family: var(--font-text, inherit);
+	color: var(--text-muted);
+}
+/* Highlight is distinguished from plain text color by a small colored bar
+   underneath the "A", the same convention Notion's own format menu uses —
+   not another icon, so it can't end up invisible the way an unmatched icon
+   name would. Uses the more saturated "-border" tone (not the pale highlight
+   background) so the indicator itself stays clearly visible at 3px tall. */
+.dc-text-toolbar__highlight::after {
+	content: "";
+	position: absolute;
+	left: 5px;
+	right: 5px;
+	bottom: 4px;
+	height: 3px;
+	border-radius: 1px;
+	background-color: var(--dc-hl-yellow-border);
+}
+
+/* ── Three-dot "More" menu (Change color / Delete) ────────────────────────
+   Same shell as .dc-pop, laid out as a vertical text-item list instead. */
+.dc-menu {
+	position: fixed;
+	z-index: var(--layer-menu, 50);
+	min-width: 168px;
+	padding: 4px;
+	background-color: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	border-radius: var(--radius-m, 8px);
+	box-shadow: var(--shadow-l);
+}
+.dc-menu-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border-radius: var(--radius-s, 4px);
+	color: var(--text-normal);
+	font-size: var(--font-ui-small);
+	cursor: pointer;
+}
+.dc-menu-item:hover {
+	background-color: var(--background-modifier-hover);
+}
+.dc-menu-item.is-selected {
+	color: var(--text-normal);
+}
+.dc-menu-item .svg-icon {
+	width: 14px;
+	height: 14px;
+	flex-shrink: 0;
+	color: var(--text-muted);
+}
+.dc-menu-item--danger:hover {
+	background-color: color-mix(in srgb, var(--text-error, #ff4d4f) 12%, transparent);
+	color: var(--text-error, #ff4d4f);
+}
+.dc-menu-item--danger:hover .svg-icon {
+	color: inherit;
+}
+
+/* ── New-comment draft (the inline composer that replaces the modal) ────── */
+.doc-comment-card.is-draft {
+	border-color: var(--dc-accent);
+	box-shadow: none;
+	z-index: 3;
+}
+.doc-comment-card.is-draft .dc-field {
+	margin-top: 0;
+	padding: 0;
+	border: none;
+	background: transparent;
+}
+/* The text being commented on, highlighted while the draft is open. */
+.doc-comment-span.dc-draft {
+	background-color: var(--dc-highlight-bg-active);
+	border-bottom-color: var(--dc-accent);
+}
+
+/* ── "All discussions" sidebar panel ───────────────────────────────────── */
+.dc-sidebar__header {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.dc-sidebar__title {
+	overflow: hidden;
+	font-weight: var(--font-semibold);
+	color: var(--text-normal);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* Segmented Open / Resolved / All status filter. */
+.dc-sidebar__tabs {
+	display: flex;
+	gap: 2px;
+	padding: 2px;
+	border-radius: var(--radius-m, 8px);
+	background-color: var(--background-secondary);
+}
+.dc-sidebar__tab {
+	display: inline-flex;
+	flex: 1;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 26px;
+	padding: 0 6px;
+	border: none;
+	/* Concentric with the track: inner radius = outer radius − track padding (2px). */
+	border-radius: calc(var(--radius-m, 8px) - 2px);
+	background: transparent;
+	color: var(--text-muted);
+	font-size: var(--font-smaller);
+	line-height: 1;
+	box-shadow: none;
+	cursor: pointer;
+}
+.dc-sidebar__tab:hover {
+	color: var(--text-normal);
+}
+.dc-sidebar__tab.is-active {
+	/* Flat — a background/weight change reads as "selected" without a drop
+	   shadow, matching Notion's own segmented controls and most PDF
+	   annotation tools' comment-panel tabs. */
+	background-color: var(--background-primary);
+	color: var(--text-normal);
+	font-weight: var(--font-medium);
+}
+.dc-sidebar__tab-count {
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+}
+.dc-sidebar__tab.is-active .dc-sidebar__tab-count {
+	color: var(--text-muted);
+}
+
+/* Color filter chips under the status tabs: "All", then a swatch per color used
+   in the note. Several colors can be picked at once. */
+.dc-sidebar__colors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+	margin-top: 6px;
+}
+.dc-sidebar__colors.is-hidden {
+	display: none;
+}
+.dc-sidebar__color {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	height: 22px;
+	padding: 0 7px;
+	border-radius: 11px;
+	border: 1px solid var(--background-modifier-border);
+	background: transparent;
+	box-shadow: none;
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	cursor: pointer;
+}
+.dc-sidebar__color:hover {
+	background-color: var(--background-modifier-hover);
+}
+.dc-sidebar__color.is-active {
+	border-color: var(--dc-accent);
+	background-color: var(--background-modifier-hover);
+	color: var(--text-normal);
+}
+.dc-sidebar__swatch {
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background-color: var(--dc-swatch);
+}
+.dc-sidebar__color-count {
+	font-variant-numeric: tabular-nums;
+	color: var(--text-faint);
+}
+
+.dc-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: var(--dc-card-gap, 8px);
+	/* Generous bottom room so the LAST card's reply field can scroll up clear of the
+	   bottom edge / status bar, with space to grow as you type. */
+	padding: 8px 0 50vh;
+}
+/* The cards are the same component as the margin, just laid out in normal flow
+   (the margin pins them with an absolute `top`; here they stack). Flattened
+   here vs. the margin's floating boxes — a plain list with hairline dividers
+   between threads and no per-thread border/shadow/nudge, matching Notion's
+   own "All comments" panel and most PDF tools' comment sidebars, where the
+   boxed-card treatment (needed in the margin to visually separate a card
+   from the page behind it) would just look noisy stacked edge-to-edge. */
+.dc-sidebar .doc-comment-card {
+	/* Relative (not static) so the color indicator can sit on its left edge. */
+	position: relative;
+	left: auto;
+	right: auto;
+	width: 100%;
+	background-color: transparent;
+	border: none;
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+	padding: 12px 4px;
+}
+.dc-sidebar .doc-comment-card:last-child {
+	border-bottom: none;
+}
+.dc-sidebar .doc-comment-card:hover,
+.dc-sidebar .doc-comment-card.is-active,
+.dc-sidebar .doc-comment-card.is-open {
+	background-color: var(--background-modifier-hover);
+	transform: none;
+}
+
+/* Card color indicator (setting "Card color indicator"): shows the color of the
+   comment's highlight on its card — margin and sidebar alike — so you can tell
+   which card belongs to which text. `--dc-highlight-border` is the comment's own
+   color (see the .dc-color-* rules) or the default highlight color. */
+body.dc-indicator-dot .doc-comment-card::before {
+	content: "";
+	position: absolute;
+	pointer-events: none;
+	background-color: color-mix(in srgb, var(--dc-highlight-border) 80%, transparent);
+}
+/* Line: the card's own left edge (its border) in the comment's color, not a
+   separate bar inside the card. Thickness is a setting (--dc-indicator-width);
+   the padding gives the extra width back so the text doesn't shift. */
+body.dc-indicator-line .doc-comment-card:not(.is-draft) {
+	border-left: var(--dc-indicator-width, 3px) solid color-mix(in srgb, var(--dc-highlight-border) 80%, transparent);
+	padding-left: max(4px, calc(13px - var(--dc-indicator-width, 3px)));
+}
+body.dc-indicator-line .doc-comment-card.is-resolved:not(.is-draft) {
+	border-left-color: var(--background-modifier-border);
+}
+body.is-tablet.dc-indicator-line .doc-comment-card:not(.is-draft) {
+	padding-left: max(3px, calc(11px - var(--dc-indicator-width, 3px)));
+}
+body.dc-indicator-dot .doc-comment-card::before {
+	left: 3px;
+	/* Centered on the card's first line: the author row in a full card. */
+	top: calc(var(--dc-dot-line-center, 23px) - 3px);
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+}
+/* Compact cards start with the comment text itself (smaller padding, no
+   author row), so the dot centers on that first text line instead of
+   sitting low beside it like a period. */
+body.dc-compact-cards .doc-comment-margin .doc-comment-card:not(.is-open) {
+	--dc-dot-line-center: 14px;
+}
+body.dc-indicator-dot .doc-comment-card.is-resolved::before {
+	background-color: var(--background-modifier-border);
+}
+/* Sidebar rows have almost no side padding; make room for the line/dot. */
+body.dc-indicator-line .dc-sidebar .doc-comment-card,
+body.dc-indicator-dot .dc-sidebar .doc-comment-card {
+	padding-left: 12px;
+}
+/* Colored card: a light wash of the comment's color, a touch stronger on hover. */
+body.dc-indicator-tint .doc-comment-card:not(.is-draft) {
+	/* --dc-card-tint: the "Colored card strength" setting. */
+	background-color: color-mix(in srgb, var(--dc-highlight-border) var(--dc-card-tint, 9%), var(--background-primary));
+	border-color: color-mix(in srgb, var(--dc-highlight-border) 22%, var(--background-modifier-border));
+}
+body.dc-indicator-tint .doc-comment-card:not(.is-draft):hover,
+body.dc-indicator-tint .doc-comment-card.is-active,
+body.dc-indicator-tint .doc-comment-card.is-open {
+	background-color: color-mix(in srgb, var(--dc-highlight-border) calc(var(--dc-card-tint, 9%) + 6%), var(--background-primary));
+}
+body.dc-indicator-tint .dc-sidebar .doc-comment-card:not(.is-draft) {
+	border-color: transparent;
+	border-bottom-color: var(--background-modifier-border);
+}
+body.dc-indicator-tint .doc-comment-card.is-resolved {
+	background-color: var(--background-primary);
+}
+
+.dc-sidebar__empty {
+	padding: 24px 8px;
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	text-align: center;
+}
+.dc-sidebar__empty.is-hidden {
+	display: none;
+}
+
+/* ── Mobile "Add comment" modal ────────────────────────────────────────────
+   Used where there's no floating margin composer (mobile). */
+.dc-modal-quote {
+	margin-bottom: 10px;
+	padding: 6px 10px;
+	border-left: 2px solid var(--dc-highlight-border);
+	border-radius: 4px;
+	background-color: var(--background-secondary);
+	color: var(--text-muted);
+	font-size: var(--font-ui-small);
+	max-height: 6em;
+	overflow-y: auto;
+}
+.dc-modal-input {
+	width: 100%;
+	min-height: 5em;
+	resize: vertical;
+}
+
+
+
+
+
+/* ---------- PDF export ----------
+   Footnote numbers + comment threads in a right margin. reading/print-notes.ts adds them
+   only inside Obsidian's "Export to PDF" render (never on screen), and only while
+   "Show comments in PDF export" is on. */
+/* Keep highlight fills — print drops background colors by default. */
+.doc-comment-span {
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+}
+
+
+/* Margin column: the content narrows by --dc-print-margin and each note floats
+   into that space beside its highlight. A float's margin box nets to zero width
+   (width + left gap − margin-right), so it never shortens the text's lines;
+   clear: right stacks notes that would otherwise overlap. */
+.markdown-preview-view.dc-print-has-notes {
+	--dc-print-margin: 2.4in;
+	padding-right: var(--dc-print-margin) !important;
+}
+
+.dc-print-has-notes .dc-print-note--margin {
+	float: right;
+	clear: right;
+	width: calc(var(--dc-print-margin) - 0.25in);
+	/* --dc-note-shift: set at print time to pull a crowded run of notes up
+	   toward its highlights (see print-stack.ts). */
+	margin: var(--dc-note-shift, 0px) calc(-1 * var(--dc-print-margin)) 0.3em 0.25in;
+	padding-left: 0.6em;
+	/* Same fill as the comment's highlight (per-comment color via .dc-color-*). */
+	border-left: 4px solid var(--dc-highlight-bg);
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+	font-size: 0.85rem;
+	font-weight: normal;
+	font-style: normal;
+	line-height: 1.4;
+	text-align: left;
+	text-indent: 0;
+	white-space: normal;
+	color: var(--text-muted);
+	/* Keep each note in one piece: never split across a page break. */
+	break-inside: avoid;
+}
+
+/* Fallback list for threads whose text couldn't be located in the export. */
+.dc-print-notes {
+	display: block;
+	margin: 0.4em 0 1em;
+	padding: 0.5em 0.8em;
+	border-left: 2px solid var(--background-modifier-border);
+	font-size: 0.8em;
+	line-height: 1.45;
+	color: var(--text-muted);
+	break-inside: avoid;
+}
+
+.dc-print-note {
+	display: flex;
+	gap: 0.6em;
+}
+
+.dc-print-notes .dc-print-note + .dc-print-note {
+	margin-top: 0.5em;
+}
+
+
+.dc-print-note__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.dc-print-note__quote {
+	font-style: italic;
+}
+
+.dc-print-note__text + .dc-print-note__text {
+	margin-top: 0.3em;
+}
+
+/* Rendered comment Markdown: keep it inline-ish, no paragraph gaps. */
+.dc-print-note__text > :first-child {
+	margin-top: 0;
+}
+
+.dc-print-note__text > :last-child {
+	margin-bottom: 0;
+}
+
+.dc-print-note__text p {
+	margin: 0;
+}
+
+.dc-print-note__text ul,
+.dc-print-note__text ol {
+	margin: 0.15em 0;
+	padding-left: 1.1em;
+}
+
+.dc-print-note.is-resolved {
+	opacity: 0.6;
+}
+
+/* ── PDF style card view (body.dc-pdf-cards, see ui/pdf-pins.ts) ─────────────
+   Like a PDF reader: each comment is a small note icon in the margin, right
+   next to the text and level with its highlight, tinted with its color; the
+   card opens as a popover beside it, as a rounded card in the comment's color.
+   Collapsed cards are the same elements, shrunk to the icon. No transitions:
+   opening and closing should just appear, not move. `--dc-pin-left` (set by layoutPins)
+   is the text's right edge within the margin column. */
+body.dc-pdf-cards {
+	--dc-pin-size: 20px;
+	--dc-pin-width: 20px;
+	--dc-pin-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/%3E%3C/svg%3E");
+}
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card {
+	transition: none;
+}
+/* Pins sit left of the column's own start, next to the text — don't clip them. */
+body.dc-pdf-cards .doc-comment-margin {
+	overflow: visible;
+}
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card:not(.dc-pdf-open):not(.is-draft) {
+	left: var(--dc-pin-left, var(--dc-card-pad));
+	right: auto;
+	width: var(--dc-pin-width);
+	height: var(--dc-pin-size);
+	padding: 0;
+	overflow: hidden;
+	border-radius: 5px;
+	border: 1px solid color-mix(in srgb, var(--dc-highlight-border) 45%, transparent);
+	background-color: color-mix(in srgb, var(--dc-highlight-border) 18%, var(--background-primary));
+	box-shadow: none;
+	transform: none;
+	opacity: 1;
+	cursor: pointer;
+	/* Visible in narrow panes too — there's no card to hover-reveal. */
+	visibility: visible;
+	pointer-events: auto;
+}
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card:not(.dc-pdf-open):not(.is-draft) > *,
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card:not(.dc-pdf-open):not(.is-draft)::before {
+	display: none;
+}
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card:not(.dc-pdf-open):not(.is-draft):hover,
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card:not(.dc-pdf-open).is-active {
+	background-color: color-mix(in srgb, var(--dc-highlight-border) 32%, var(--background-primary));
+}
+/* The note icon: on the collapsed card, and on its copy beside an open card. */
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card:not(.is-draft)::after {
+	content: "";
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 12px;
+	height: 12px;
+	background-color: color-mix(in srgb, var(--dc-highlight-border) 85%, var(--text-normal));
+	-webkit-mask: var(--dc-pin-icon) center / contain no-repeat;
+	mask: var(--dc-pin-icon) center / contain no-repeat;
+	pointer-events: none;
+}
+/* The popover: a rounded card in the comment's color, beside its icon. */
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card.dc-pdf-open {
+	left: calc(var(--dc-pin-left, var(--dc-card-pad)) + var(--dc-pin-width) + 6px);
+	right: auto;
+	width: calc(var(--dc-margin-width) - 2 * var(--dc-card-pad));
+	z-index: 5;
+	visibility: visible;
+	pointer-events: auto;
+	transform: none;
+	border-radius: var(--radius-m, 8px);
+	border: 1px solid color-mix(in srgb, var(--dc-highlight-border) 35%, transparent);
+	background-color: color-mix(in srgb, var(--dc-highlight-border) calc(var(--dc-card-tint, 9%) + 3%), var(--background-primary));
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+/* Its icon stays visible just left of it; clicking the icon closes the popover. */
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card.dc-pdf-open::after {
+	top: 4px;
+	left: calc(-1 * var(--dc-pin-width) - 6px);
+	-webkit-mask-size: 14px;
+	mask-size: 14px;
+	width: var(--dc-pin-width);
+	height: var(--dc-pin-size);
+	pointer-events: auto;
+	cursor: pointer;
+}
+/* The pill card is already in the comment's color; no separate line/dot. */
+body.dc-pdf-cards .doc-comment-margin .doc-comment-card.dc-pdf-open::before {
+	display: none;
+}
+/* Narrow pane: the pin is at the pane's right edge, so open the card to its left. */
+body.dc-pdf-cards .dc-narrow .doc-comment-margin .doc-comment-card.dc-pdf-open {
+	left: auto;
+	right: calc(100% - var(--dc-pin-left, 0px) + 6px);
+	width: min(calc(var(--dc-margin-width) - 2 * var(--dc-card-pad)), calc(var(--dc-pin-left, 0px) - 6px));
+}
+body.dc-pdf-cards .dc-narrow .doc-comment-margin .doc-comment-card.dc-pdf-open::after {
+	left: auto;
+	right: calc(-1 * var(--dc-pin-width) - 6px);
+}
+
+/* ---------- Suggesting mode ----------
+   A suggestion is a comment anchor drawn as an edit: suggested additions in
+   teal with an underline, suggested deletions struck through in gray (see
+   editor/suggest.ts). The :is() bumps specificity past the "comments hidden"
+   rule above — a suggestion is a change to the text, so it stays visible. */
+/* Teal is in neither highlight palette (Notion or Apple), and additions get
+   no fill, so a suggestion never reads as a comment highlight. */
+body {
+	--dc-suggest-insert: #0E8C83;
+	--dc-suggest-delete: var(--text-faint);
+	/* The Reject button stays red: it's an action, not the deleted text. */
+	--dc-suggest-reject: var(--color-red);
+}
+body.theme-dark {
+	--dc-suggest-insert: #3CC4B6;
+}
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .doc-comment-span.dc-style-suggest-insert {
+	background-color: transparent;
+	border-bottom: 2px solid color-mix(in srgb, var(--dc-suggest-insert) 55%, transparent);
+	color: var(--dc-suggest-insert);
+	pointer-events: auto;
+}
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .doc-comment-span.dc-style-suggest-delete {
+	background-color: transparent;
+	border-bottom-color: transparent;
+	color: var(--dc-suggest-delete);
+	text-decoration: line-through;
+	text-decoration-color: var(--dc-suggest-delete);
+	text-decoration-thickness: 1.5px;
+	pointer-events: auto;
+}
+/* Never a fill — that's what comment highlights look like. Hover / active
+   (and the flash when its card is clicked) darken the line instead. */
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .doc-comment-span:is(.dc-style-suggest-insert, .dc-style-suggest-delete),
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .doc-comment-span:is(.dc-style-suggest-insert, .dc-style-suggest-delete) .dc-active-anchor {
+	background-color: transparent;
+	animation: none;
+}
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .doc-comment-span.dc-style-suggest-insert:is(.is-active, .dc-flash),
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .dc-active-anchor .doc-comment-span.dc-style-suggest-insert {
+	border-bottom-color: var(--dc-suggest-insert);
+}
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .doc-comment-span.dc-style-suggest-delete:is(.is-active, .dc-flash),
+body :is(.cm-editor, .markdown-reading-view, .markdown-rendered) .dc-active-anchor .doc-comment-span.dc-style-suggest-delete {
+	text-decoration-thickness: 2.5px;
+}
+
+/* The same inside Live Preview tables and inline HTML, which are painted with
+   CSS Custom Highlights (editor/table-highlights.ts, html-highlights.ts). */
+::highlight(notion-style-comments-table-suggest-insert),
+::highlight(nsc-html-default-suggest-insert) {
+	background-color: transparent;
+	color: var(--dc-suggest-insert);
+	text-decoration: underline 2px color-mix(in srgb, var(--dc-suggest-insert) 55%, transparent);
+}
+::highlight(notion-style-comments-table-suggest-delete),
+::highlight(nsc-html-default-suggest-delete) {
+	background-color: transparent;
+	color: var(--dc-suggest-delete);
+	text-decoration: line-through 1.5px var(--dc-suggest-delete);
+}
+
+/* The card's color indicator follows the kind of edit. */
+.doc-comment-card.dc-card--suggest-insert {
+	--dc-highlight-border: var(--dc-suggest-insert);
+}
+.doc-comment-card.dc-card--suggest-delete {
+	--dc-highlight-border: var(--dc-suggest-delete);
+}
+.dc-suggestion__body {
+	margin-top: 2px;
+	font-size: var(--font-ui-small);
+	line-height: 1.35;
+	overflow-wrap: anywhere;
+}
+.dc-suggestion__verb {
+	margin-right: 6px;
+	font-weight: var(--font-semibold);
+	color: var(--text-muted);
+}
+.dc-suggestion__text--insert {
+	color: var(--dc-suggest-insert);
+	text-decoration: underline;
+	text-decoration-color: color-mix(in srgb, var(--dc-suggest-insert) 60%, transparent);
+	text-underline-offset: 2px;
+}
+.dc-suggestion__text--delete {
+	color: var(--dc-suggest-delete);
+	text-decoration: line-through;
+	text-decoration-color: var(--dc-suggest-delete);
+}
+.dc-suggestion__text.is-empty {
+	font-style: italic;
+	text-decoration: none;
+}
+/* Accept / Reject are tinted like the edit they apply. */
+.dc-entry__bar .dc-act.dc-act--accept {
+	color: var(--dc-suggest-insert);
+}
+.dc-entry__bar .dc-act.dc-act--reject {
+	color: var(--dc-suggest-reject);
+}
+
+/* Status bar: the current mode, highlighted while suggesting. */
+.dc-edit-mode-status.is-suggesting {
+	color: var(--dc-suggest-insert);
+	font-weight: var(--font-semibold);
+}
+
+/* Ribbon / note-header mode button: tinted while suggesting. */
+.dc-edit-mode-button.is-active {
+	color: var(--dc-suggest-insert);
+}
+.dc-suggestion__arrow {
+	margin: 0 5px;
+	color: var(--text-faint);
+}
+
+/* "Find what makes the note wider than the screen" command: temporary outline. */
+.dc-too-wide {
+	outline: 2px solid var(--color-red, red);
+	outline-offset: -2px;
+}
