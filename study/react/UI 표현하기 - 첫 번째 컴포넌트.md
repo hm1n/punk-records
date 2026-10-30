@@ -4,20 +4,13 @@ tags: [react]
 ---
 ## 학습 내용
 
-- 컴<!--c:5zn4e-->포넌트가 무엇인지<!--/c:5zn4e-->
+- 컴포넌트가 무엇인지
 - React 애플리케이션에서 컴포넌트의 역할
 - 첫 번째 React 컴포넌트를 작성하는 방법
-<!--co:5zn4e by:me at:2026-10-29T07:44:53.123Z status:resolved quote:"포넌트가 무엇인지"
-me (2026-10-29T07:44:53.123Z): asdf
-me (2026-10-29T07:45:00.025Z): asdf
--->
 
 ## 컴포넌트: UI 구성 요소
 
-웹에서는 HTML 태그로 문서 구조를 만들고, CSS로 스타일을, JavaScript로 상호작용을 더해 사이드바, 아바<!--c:wewsr-->타, 모달, 드롭다운 같은 UI를 만든다.<!--/c:wewsr-->
-<!--co:wewsr by:me at:2026-10-29T07:47:24.068Z status:resolved quote:"타, 모달, 드롭다운 같은 UI를 만든다."
-me (2026-10-29T07:47:24.068Z): asdf
--->
+웹에서는 HTML 태그로 문서 구조를 만들고, CSS로 스타일을, JavaScript로 상호작용을 더해 사이드바, 아바타, 모달, 드롭다운 같은 UI를 만든다.
 
 ```html
 <article>
