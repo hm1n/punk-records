@@ -6,3 +6,6 @@
 .token-optimizer/
 .obsidian/.token-optimizer/
 .trash/
+
+# 아이폰 전용 Obsidian 설정은 iCloud에만 둬요
+.obsidian-mobile/
